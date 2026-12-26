@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "Megabonk.BonkWithFriends": {
+      "commandName": "Project",
+      "nativeDebugging": true
+    }
+  }
+}

@@ -1,0 +1,673 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<!-- Project settings -->
+	<PropertyGroup>
+		<TargetFramework>net6.0</TargetFramework>
+		<Configurations>Debug;Release</Configurations>
+		<Platforms>AnyCPU</Platforms>
+		<Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+		<Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+
+		<ProjectGuid>{F1C64F3E-7B8A-4B17-9D7B-9B6E1C3B9E21}</ProjectGuid>
+		<OutputType>Library</OutputType>
+		<RootNamespace>Megabonk.BonkWithFriends</RootNamespace>
+		<AssemblyName>Megabonk.BonkWithFriends</AssemblyName>
+		<Version>1.0.0</Version>
+
+		<!-- BepInEx is AMD64 -->
+		<PlatformTarget>x64</PlatformTarget>
+		<Prefer32Bit>false</Prefer32Bit>
+
+		<LangVersion>latest</LangVersion>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+		<Nullable>disable</Nullable>
+
+		<!-- Build hygiene -->
+		<Deterministic>true</Deterministic>
+
+		<TieredCompilation>true</TieredCompilation>
+		<TieredPGO>true</TieredPGO>
+
+		<CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+	</PropertyGroup>
+
+	<!-- Configuration Specific Properties -->
+	<ItemGroup>
+		<Compile Remove="Tests\**\*.cs" />
+	</ItemGroup>
+
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+		<DebugSymbols>true</DebugSymbols>
+		<DebugType>full</DebugType>
+		<Optimize>false</Optimize>
+		<DefineConstants>DEBUG;TRACE</DefineConstants>
+	</PropertyGroup>
+
+	<PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+		<DebugSymbols>false</DebugSymbols>
+		<DebugType>none</DebugType>
+		<Optimize>true</Optimize>
+		<DefineConstants>RELEASE</DefineConstants>
+	</PropertyGroup>
+
+	<!-- Output folders -->
+	<PropertyGroup>
+		<OutputPath>..\..\build\$(Configuration)\</OutputPath>
+	</PropertyGroup>
+
+	<!-- Compute repo paths -->
+	<PropertyGroup>
+		<ThisProjDir>$(MSBuildThisFileDirectory)</ThisProjDir>
+		<RepoRoot>$([System.IO.Path]::GetFullPath('$(ThisProjDir)..\..\'))</RepoRoot>
+		<LibsDir>$(RepoRoot)libs\</LibsDir>
+		<UnityProjectDir>$(RepoRoot)src\Unity.BonkWithFriends\</UnityProjectDir>
+
+		<!-- BepInEx 6 IL2CPP -->
+		<BepInExCoreDir>$(LibsDir)BepInEx\core\</BepInExCoreDir>
+		<BepInExInteropDir>$(LibsDir)BepInEx\interop\</BepInExInteropDir>
+		
+				<!-- Game Unity Il2Cpp dummy assemblies -->
+		<GameUnityDir>$(BepInExInteropDir)</GameUnityDir>
+
+		<SteamworksDir>$(LibsDir)Steamworks.NET\</SteamworksDir>
+	</PropertyGroup>
+
+	<!-- BepInEx 6 IL2CPP + Game assemblies -->
+	<ItemGroup>
+		<!-- BepInEx Core -->
+		<Reference Include="BepInEx.Core">
+			<HintPath>$(BepInExCoreDir)BepInEx.Core.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="BepInEx.Unity.IL2CPP">
+			<HintPath>$(BepInExCoreDir)BepInEx.Unity.IL2CPP.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="0Harmony">
+			<HintPath>$(BepInExCoreDir)0Harmony.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<!-- BepInEx's INativeDetour derives from MonoMod's IDetour (ComponentTransformRetargetPatches). -->
+		<Reference Include="MonoMod.RuntimeDetour">
+			<HintPath>$(BepInExCoreDir)MonoMod.RuntimeDetour.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppInterop.Runtime">
+			<HintPath>$(BepInExCoreDir)Il2CppInterop.Runtime.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppInterop.Common">
+			<HintPath>$(BepInExCoreDir)Il2CppInterop.Common.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppInterop.HarmonySupport">
+			<HintPath>$(BepInExCoreDir)Il2CppInterop.HarmonySupport.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+
+		<!-- Game & Il2Cpp Assemblies -->
+		<Reference Include="Assembly-CSharp">
+			<HintPath>$(GameUnityDir)Assembly-CSharp.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2Cppmscorlib">
+			<HintPath>$(GameUnityDir)Il2Cppmscorlib.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem">
+			<HintPath>$(GameUnityDir)Il2CppSystem.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Configuration">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Configuration.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Core">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Core.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Data">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Data.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Drawing">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Drawing.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Numerics">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Numerics.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Runtime.Serialization">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Runtime.Serialization.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Xml">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Xml.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppSystem.Xml.Linq">
+			<HintPath>$(GameUnityDir)Il2CppSystem.Xml.Linq.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2Cpp__Generated">
+			<HintPath>$(GameUnityDir)__Generated.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppCoffee.UIParticle">
+			<HintPath>$(GameUnityDir)Coffee.UIParticle.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<!-- Il2Cpp Steamworks interop excluded — using managed Steamworks.NET.dll directly instead -->
+
+		<Reference Include="Il2CppDiscord">
+			<HintPath>$(GameUnityDir)Discord.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppMK.Toon">
+			<HintPath>$(GameUnityDir)MK.Toon.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppMono.Security">
+			<HintPath>$(GameUnityDir)Il2CppMono.Security.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppNewtonsoft.Json">
+			<HintPath>$(GameUnityDir)Newtonsoft.Json.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppRewired_Core">
+			<HintPath>$(GameUnityDir)Rewired_Core.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Il2CppRewired_Windows">
+			<HintPath>$(GameUnityDir)Rewired_Windows.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="TMPro">
+			<HintPath>$(GameUnityDir)Unity.TextMeshPro.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+
+		<!-- Unity Assemblies -->
+		<Reference Include="Unity.Addressables">
+			<HintPath>$(GameUnityDir)Unity.Addressables.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.AI.Navigation">
+			<HintPath>$(GameUnityDir)Unity.AI.Navigation.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.Localization">
+			<HintPath>$(GameUnityDir)Unity.Localization.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.Mathematics">
+			<HintPath>$(GameUnityDir)Unity.Mathematics.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.Postprocessing.Runtime">
+			<HintPath>$(GameUnityDir)Unity.Postprocessing.Runtime.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.ProBuilder">
+			<HintPath>$(GameUnityDir)Unity.ProBuilder.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.ProBuilder.KdTree">
+			<HintPath>$(GameUnityDir)Unity.ProBuilder.KdTree.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.ProBuilder.Poly2Tri">
+			<HintPath>$(GameUnityDir)Unity.ProBuilder.Poly2Tri.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.ResourceManager">
+			<HintPath>$(GameUnityDir)Unity.ResourceManager.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.Splines">
+			<HintPath>$(GameUnityDir)Unity.Splines.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="Unity.VisualScripting.Core">
+			<HintPath>$(GameUnityDir)Unity.VisualScripting.Core.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+
+		<!-- UnityEngine Modules -->
+		<Reference Include="UnityEngine">
+			<HintPath>$(GameUnityDir)UnityEngine.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.AccessibilityModule">
+			<HintPath>$(GameUnityDir)UnityEngine.AccessibilityModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.AIModule">
+			<HintPath>$(GameUnityDir)UnityEngine.AIModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.AndroidJNIModule">
+			<HintPath>$(GameUnityDir)UnityEngine.AndroidJNIModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.AnimationModule">
+			<HintPath>$(GameUnityDir)UnityEngine.AnimationModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.AssetBundleModule">
+			<HintPath>$(GameUnityDir)UnityEngine.AssetBundleModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.AudioModule">
+			<HintPath>$(GameUnityDir)UnityEngine.AudioModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.ClothModule">
+			<HintPath>$(GameUnityDir)UnityEngine.ClothModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.CommandStateObserverModule">
+			<HintPath>$(GameUnityDir)UnityEngine.CommandStateObserverModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.ContentLoadModule">
+			<HintPath>$(GameUnityDir)UnityEngine.ContentLoadModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.CoreModule">
+			<HintPath>$(GameUnityDir)UnityEngine.CoreModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.CrashReportingModule">
+			<HintPath>$(GameUnityDir)UnityEngine.CrashReportingModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.DirectorModule">
+			<HintPath>$(GameUnityDir)UnityEngine.DirectorModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.DSPGraphModule">
+			<HintPath>$(GameUnityDir)UnityEngine.DSPGraphModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.GameCenterModule">
+			<HintPath>$(GameUnityDir)UnityEngine.GameCenterModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.GIModule">
+			<HintPath>$(GameUnityDir)UnityEngine.GIModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.GraphToolsFoundationModule">
+			<HintPath>$(GameUnityDir)UnityEngine.GraphToolsFoundationModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.GridModule">
+			<HintPath>$(GameUnityDir)UnityEngine.GridModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.HierarchyCoreModule">
+			<HintPath>$(GameUnityDir)UnityEngine.HierarchyCoreModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.HotReloadModule">
+			<HintPath>$(GameUnityDir)UnityEngine.HotReloadModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.ImageConversionModule">
+			<HintPath>$(GameUnityDir)UnityEngine.ImageConversionModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.IMGUIModule">
+			<HintPath>$(GameUnityDir)UnityEngine.IMGUIModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.InputForUIModule">
+			<HintPath>$(GameUnityDir)UnityEngine.InputForUIModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.InputLegacyModule">
+			<HintPath>$(GameUnityDir)UnityEngine.InputLegacyModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.InputModule">
+			<HintPath>$(GameUnityDir)UnityEngine.InputModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.JSONSerializeModule">
+			<HintPath>$(GameUnityDir)UnityEngine.JSONSerializeModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.LocalizationModule">
+			<HintPath>$(GameUnityDir)UnityEngine.LocalizationModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.MarshallingModule">
+			<HintPath>$(GameUnityDir)UnityEngine.MarshallingModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.MultiplayerModule">
+			<HintPath>$(GameUnityDir)UnityEngine.MultiplayerModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.ParticleSystemModule">
+			<HintPath>$(GameUnityDir)UnityEngine.ParticleSystemModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.PerformanceReportingModule">
+			<HintPath>$(GameUnityDir)UnityEngine.PerformanceReportingModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.Physics2DModule">
+			<HintPath>$(GameUnityDir)UnityEngine.Physics2DModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.PhysicsModule">
+			<HintPath>$(GameUnityDir)UnityEngine.PhysicsModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.ProfilerModule">
+			<HintPath>$(GameUnityDir)UnityEngine.ProfilerModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.PropertiesModule">
+			<HintPath>$(GameUnityDir)UnityEngine.PropertiesModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule">
+			<HintPath>$(GameUnityDir)UnityEngine.RuntimeInitializeOnLoadManagerInitializerModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.ScreenCaptureModule">
+			<HintPath>$(GameUnityDir)UnityEngine.ScreenCaptureModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.SharedInternalsModule">
+			<HintPath>$(GameUnityDir)UnityEngine.SharedInternalsModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.SpriteMaskModule">
+			<HintPath>$(GameUnityDir)UnityEngine.SpriteMaskModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.SpriteShapeModule">
+			<HintPath>$(GameUnityDir)UnityEngine.SpriteShapeModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.StreamingModule">
+			<HintPath>$(GameUnityDir)UnityEngine.StreamingModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.SubstanceModule">
+			<HintPath>$(GameUnityDir)UnityEngine.SubstanceModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.SubsystemsModule">
+			<HintPath>$(GameUnityDir)UnityEngine.SubsystemsModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TerrainModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TerrainModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TerrainPhysicsModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TerrainPhysicsModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TextCoreFontEngineModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TextCoreFontEngineModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TextCoreTextEngineModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TextCoreTextEngineModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TextRenderingModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TextRenderingModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TilemapModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TilemapModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.TLSModule">
+			<HintPath>$(GameUnityDir)UnityEngine.TLSModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UI">
+			<HintPath>$(GameUnityDir)UnityEngine.UI.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UIElementsModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UIElementsModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UIModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UIModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UmbraModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UmbraModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityAnalyticsCommonModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityAnalyticsCommonModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityAnalyticsModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityAnalyticsModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityConnectModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityConnectModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityCurlModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityCurlModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityTestProtocolModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityTestProtocolModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityWebRequestAssetBundleModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityWebRequestAssetBundleModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityWebRequestAudioModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityWebRequestModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityWebRequestModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityWebRequestTextureModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityWebRequestTextureModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.UnityWebRequestWWWModule">
+			<HintPath>$(GameUnityDir)UnityEngine.UnityWebRequestWWWModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.VehiclesModule">
+			<HintPath>$(GameUnityDir)UnityEngine.VehiclesModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.VFXModule">
+			<HintPath>$(GameUnityDir)UnityEngine.VFXModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.VideoModule">
+			<HintPath>$(GameUnityDir)UnityEngine.VideoModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.VRModule">
+			<HintPath>$(GameUnityDir)UnityEngine.VRModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.WindModule">
+			<HintPath>$(GameUnityDir)UnityEngine.WindModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+		<Reference Include="UnityEngine.XRModule">
+			<HintPath>$(GameUnityDir)UnityEngine.XRModule.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+
+		<!-- Steamworks.NET -->
+		<Reference Include="Steamworks.NET">
+			<HintPath>$(SteamworksDir)Steamworks.NET.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Remove="Resources\bonkwithfriends.bwf" />
+		<None Remove="Resources\bonkwithfriends.bwf.manifest" />
+	</ItemGroup>
+	<ItemGroup>
+		<EmbeddedResource Include="Resources\bonkwithfriends.bwf" />
+		<EmbeddedResource Include="Resources\bonkwithfriends.bwf.manifest" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="TextCopy" Version="6.2.1" />
+		<PackageReference Include="Semver" Version="2.3.0" />
+		<Reference Include="SemanticVersioning">
+			<HintPath>$(BepInExCoreDir)SemanticVersioning.dll</HintPath>
+			<Private>false</Private>
+			<SpecificVersion>false</SpecificVersion>
+		</Reference>
+	</ItemGroup>
+
+	<PropertyGroup>
+		<GameModsDir>C:\Program Files (x86)\Steam\steamapps\common\Megabonk\BepInEx\plugins\BonkWithFriends</GameModsDir>
+		<UnityProjectAssetsDir>$(UnityProjectDir)Assets\</UnityProjectAssetsDir>
+		<UnityProjectAssetBundlesDir>$(UnityProjectAssetsDir)AssetBundles\</UnityProjectAssetBundlesDir>
+		<BonkWithFriendsAssetBundleFile>bonkwithfriends.bwf</BonkWithFriendsAssetBundleFile>
+		<BonkWithFriendsAssetBundleManifestFile>bonkwithfriends.bwf.manifest</BonkWithFriendsAssetBundleManifestFile>
+	</PropertyGroup>
+
+	<Target Name="PreBuild" BeforeTargets="PreBuildEvent">
+		<Copy SourceFiles="$(UnityProjectAssetBundlesDir)bonkwithfriends.bwf" DestinationFolder="Resources" />
+		<Message Text="Copied $(UnityProjectAssetBundlesDir)bonkwithfriends.bwf to Resources" Importance="high" />
+		<Copy SourceFiles="$(UnityProjectAssetBundlesDir)bonkwithfriends.bwf.manifest" DestinationFolder="Resources" />
+		<Message Text="Copied $(UnityProjectAssetBundlesDir)bonkwithfriends.bwf.manifest to Resources" Importance="high" />
+	</Target>
+
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="Exists('$(GameModsDir)')">
+		<Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameModsDir)" />
+		<Message Text="Copied $(TargetFileName) to $(GameModsDir)" Importance="high" />
+	</Target>
+</Project>

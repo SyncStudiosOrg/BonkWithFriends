@@ -1,0 +1,25 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.11109.219 d18.0-oob
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Megabonk.BonkWithFriends", "Megabonk.BonkWithFriends.csproj", "{F1C64F3E-7B8A-4B17-9D7B-9B6E1C3B9E21}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F1C64F3E-7B8A-4B17-9D7B-9B6E1C3B9E21}.Debug|Any CPU.ActiveCfg = Debug|AnyCPU
+		{F1C64F3E-7B8A-4B17-9D7B-9B6E1C3B9E21}.Debug|Any CPU.Build.0 = Debug|AnyCPU
+		{F1C64F3E-7B8A-4B17-9D7B-9B6E1C3B9E21}.Release|Any CPU.ActiveCfg = Release|AnyCPU
+		{F1C64F3E-7B8A-4B17-9D7B-9B6E1C3B9E21}.Release|Any CPU.Build.0 = Release|AnyCPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {DAEE4213-59CB-4AF1-A141-46505165EF07}
+	EndGlobalSection
+EndGlobal

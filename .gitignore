@@ -1,0 +1,62 @@
+# ==============================
+# Build / IDE junk
+# ==============================
+bin/
+obj/
+[Bb]uild/
+[Bb]uilds/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.vs/
+.vscode/
+.idea/
+
+# ==============================
+# MelonLoader & Game-specific
+# ==============================
+# Don’t commit built mod DLLs
+*.mdb
+
+# Don’t commit MelonLoader folders from the actual game install
+Mods/
+Plugins/
+UserData/
+UserLibs/
+
+# ==============================
+# Logs & temp
+# ==============================
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.DS_Store
+Thumbs.db
+
+# ==============================
+# Rider / JetBrains
+# ==============================
+*.iml
+.gradle/
+.idea/
+out/
+*.db
+
+# unity
+.utmp/
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Oo]bj/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+*.log
+R&D/
+.lore/
+# Needed for release packaging, the rules above would skip them
+!/dll/Plugins/
+!/dll/UserLibs/

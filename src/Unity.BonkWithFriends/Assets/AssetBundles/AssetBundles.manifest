@@ -1,0 +1,8 @@
+ManifestFileVersion: 0
+UnityVersion: 2023.2.22f1
+CRC: 1811995487
+AssetBundleManifest:
+  AssetBundleInfos:
+    Info_0:
+      Name: bonkwithfriends.bwf
+      Dependencies: {}
