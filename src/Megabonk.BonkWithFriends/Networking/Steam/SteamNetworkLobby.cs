@@ -32,6 +32,8 @@ internal sealed class SteamNetworkLobby {
     private const string LobbyDataTierKey = "tier";
     private const string LobbyDataSeedKey = "seed";
     private const string LobbyDataChallengeKey = "challenge";
+    private const string LobbyDataEndlessKey = "endless";
+    private const string LobbyDataCoopChallengeKey = "coopChallenge";
     private const string LobbyDataServerReadyKey = "serverReady";
     private const string LobbyDataNetworkLobbyUiTypeKey = "nlui";
 
@@ -60,6 +62,9 @@ internal sealed class SteamNetworkLobby {
     internal int Tier { get; private set; }
     internal int Seed { get; private set; }
     internal string ChallengeName { get; private set; }
+    internal bool Endless { get; private set; }
+    // Ours. ChallengeName is the game's own challenge, and both can be on.
+    internal Managers.CoopChallenge CoopChallenge { get; private set; }
     internal bool ServerReady { get; private set; }
     internal NetworkLobbyUiType NetworkLobbyUiType { get; private set; }
     internal bool IsQuickplay { get; private set; }
@@ -237,6 +242,7 @@ internal sealed class SteamNetworkLobby {
                 
                 int _seed = (int)((DateTime.UtcNow.Ticks ^ (long)LocalSteamIdentity.UserId.m_SteamID) & 0x7fffffff);
                 SetSeed(_seed);
+                SetEndless(Preferences.EndlessRun.Value);
                 
                 SteamNetworkManager.CreateAndStartServer();
                 if (SteamNetworkServer.Instance.IsListening) {
@@ -344,6 +350,9 @@ internal sealed class SteamNetworkLobby {
                 ModLogger.Msg($"Seed changed to: {Seed}");
             }
         }
+
+        Endless = SteamMatchmaking.GetLobbyData(LobbyId, LobbyDataEndlessKey) == bool.TrueString;
+        CoopChallenge = Managers.CoopChallenges.Parse(SteamMatchmaking.GetLobbyData(LobbyId, LobbyDataCoopChallengeKey));
 
         var challengeAsString = SteamMatchmaking.GetLobbyData(LobbyId, LobbyDataChallengeKey);
         if (string.IsNullOrWhiteSpace(challengeAsString))
@@ -573,6 +582,25 @@ internal sealed class SteamNetworkLobby {
         if (!SteamMatchmaking.SetLobbyData(LobbyId, LobbyDataChallengeKey, challengeName)) {
             return;
         }
+    }
+
+    internal void SetEndless(bool endless) {
+        if (LobbyOwnerUserId != LocalSteamIdentity.UserId) {
+            return;
+        }
+
+        // Steam updates our copy a moment later, but the button and the start need it now.
+        if (SteamMatchmaking.SetLobbyData(LobbyId, LobbyDataEndlessKey, endless.ToString()))
+            Endless = endless;
+    }
+
+    internal void SetCoopChallenge(Managers.CoopChallenge challenge) {
+        if (LobbyOwnerUserId != LocalSteamIdentity.UserId) {
+            return;
+        }
+
+        if (SteamMatchmaking.SetLobbyData(LobbyId, LobbyDataCoopChallengeKey, ((byte)challenge).ToString()))
+            CoopChallenge = challenge;
     }
 
     internal void SetServerReady(bool serverReady) {

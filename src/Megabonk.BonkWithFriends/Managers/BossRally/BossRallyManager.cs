@@ -310,6 +310,7 @@ internal static class BossRallyManager
             return;
         }
 
+        Party.TeamQuests.OnRallyTeleport();
         StartInvulnerability(secondsUntilSpawn + msg.InvincibilitySeconds);
         ModLogger.Diag($"[BossRally] Teleported to boss {msg.ObjectId}; invulnerable for {secondsUntilSpawn + msg.InvincibilitySeconds:F1}s.");
     }

@@ -19,6 +19,10 @@ namespace Megabonk.BonkWithFriends.Systems
 
             ModLogger.Msg($"[Client] Host ordered load to Stage Index: {msg.StageIndex}");
 
+            if (Managers.EndlessRun.Active && msg.MapsCleared != Managers.EndlessRun.MapsCleared &&
+                !Managers.EndlessRun.EnterMap((Assets.Scripts._Data.MapsAndStages.EMap)msg.Map, msg.MapsCleared))
+                return;
+
             MapController.index = msg.StageIndex - 1;
 
             // We may have died after the portal's revive. Don't start the next floor dead.

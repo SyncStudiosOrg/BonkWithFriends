@@ -6,15 +6,22 @@ namespace Megabonk.BonkWithFriends.Networking.Messages.Shared
     internal sealed class LoadStageMessage : MessageBase
     {
         public int StageIndex { get; set; }
+        // Only change in Endless.
+        public int Map { get; set; }
+        public int MapsCleared { get; set; }
 
         public override void Serialize(NetworkWriter writer)
         {
             writer.Write(StageIndex);
+            writer.Write(Map);
+            writer.Write(MapsCleared);
         }
 
         public override void Deserialize(NetworkReader reader)
         {
             StageIndex = reader.ReadInt32();
+            Map = reader.ReadInt32();
+            MapsCleared = reader.ReadInt32();
         }
     }
 

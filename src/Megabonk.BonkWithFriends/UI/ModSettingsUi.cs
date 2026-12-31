@@ -7,6 +7,7 @@ using Assets.Scripts.UI;
 using BepInEx.Configuration;
 
 using HarmonyLib;
+using Megabonk.BonkWithFriends.Managers.Party;
 
 using Il2CppInterop.Runtime;
 
@@ -74,6 +75,7 @@ internal static class ModSettingsUi
         KeyCode.Mouse4
     };
 
+    private static readonly List<(TeamQuests.Quest Quest, TMP_Text Text)> QuestTexts = new();
     private static GameObject _modContent;
     private static Transform _modSettingsContent;
     private static ScrollRect _modScrollRect;
@@ -202,7 +204,17 @@ internal static class ModSettingsUi
         AddBool(settings, "Player-count balancing", Preferences.PlayerCountBalance);
         AddBool(settings, "Chests open for everyone (next match)", Preferences.SharedChests);
         AddSlider(settings, "Chest price per extra player (next match)", Preferences.ChestPricePerExtraPlayer, 0f, 2f, 0.05f);
+        AddBool(settings, "Share unlocks with the team (next match)", Preferences.SharedUnlocks);
         AddBool(settings, "Extra enemy health scaling", Preferences.EnemyHpPlayerScaling);
+
+        AddHeader(settings, "Team quests");
+        QuestTexts.Clear();
+        foreach (var quest in TeamQuests.Quests)
+            AddQuest(settings, quest);
+
+        AddHeader(settings, "Co-op challenges");
+        foreach (var challenge in TeamQuests.Challenges)
+            AddQuest(settings, challenge);
 
         AddHeader(settings, "Host performance");
         AddBool(settings, "Budget ordinary enemy spawns", Preferences.HostEnemySpawnBudgeting);
@@ -243,6 +255,8 @@ internal static class ModSettingsUi
             _modAutoScrollRect = null;
             return;
         }
+
+        RefreshQuests();
 
         // Like the other pages, hidden until its tab is selected.
         _modContent.SetActive(false);
@@ -334,6 +348,7 @@ internal static class ModSettingsUi
         if (_modContent == null || !_modContent.activeInHierarchy || _modSettingsContent == null)
             yield break;
 
+        RefreshQuests();
         Canvas.ForceUpdateCanvases();
         LayoutRebuilder.ForceRebuildLayoutImmediate(_modSettingsContent.Cast<RectTransform>());
         _modAutoScrollRect?.ManualRefresh();
@@ -354,6 +369,36 @@ internal static class ModSettingsUi
             label.text = text;
 
         header.SetActive(true);
+    }
+
+    // A settings row without its buttons.
+    private static void AddQuest(Settings settings, TeamQuests.Quest quest)
+    {
+        var row = UnityEngine.Object.Instantiate(settings.enumPrefab, _modSettingsContent, false);
+        row.name = $"Quest_{quest.Id}";
+        DisableLocalization(row);
+
+        var enumSetting = row.GetComponent<EnumSetting>();
+        if (enumSetting == null || enumSetting.settingName == null || enumSetting.valueText == null)
+        {
+            UnityEngine.Object.DestroyImmediate(row);
+            ModLogger.Error($"[ModSettingsUi] Enum prefab is incomplete for quest '{quest.Id}'");
+            return;
+        }
+
+        enumSetting.enabled = false;
+        DisableNativeSettingButtons(row);
+        SetInteractable(row, false);
+        enumSetting.settingName.text = $"{quest.Text} ({quest.Silver} silver)";
+        QuestTexts.Add((quest, enumSetting.valueText));
+        row.SetActive(true);
+    }
+
+    private static void RefreshQuests()
+    {
+        foreach (var (quest, text) in QuestTexts)
+            if (text)
+                text.text = TeamQuests.IsDone(quest) ? "Done" : $"{TeamQuests.ProgressOf(quest):N0} / {quest.Target:N0}";
     }
 
     private static void AddBool(Settings settings, string label, ConfigEntry<bool> entry,

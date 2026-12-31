@@ -215,11 +215,17 @@ internal sealed class BWFSteamManager : MonoBehaviour {
         HarmonyPatches.UI.BossObjectiveSyncPatches.Tick();
         HarmonyPatches.FinalBoss.BossWeaponVisualPatches.Tick();
         HarmonyPatches.Items.ChargeShrineRewardPatches.Tick();
+        Networking.Handlers.ContentCheckSystem.Tick();
         Managers.Party.PartyStatus.Tick();
         UI.Party.PartyHud.Tick();
+        Managers.Party.TeamStats.Tick();
+        Managers.CoopChallenges.Tick();
+        Managers.Party.TeamQuests.Tick();
+        UI.Party.TeamStatsPanel.Tick();
         Managers.Ping.TeamPingManager.Tick();
         Managers.Player.PlayerInvulnerability.Tick(deltaTime);
         HarmonyPatches.UI.RewardGrace.Tick();
+        HarmonyPatches.UI.PickTimer.Tick();
 
         // After the network update, so new voice packets play this frame.
         Managers.Voice.VoiceChatManager.Instance?.Tick(deltaTime);

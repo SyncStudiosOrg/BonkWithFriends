@@ -20,6 +20,11 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.UI
             if (SteamNetworkManager.Mode == SteamNetworkMode.None)
                 return;
 
+            // With nothing left to upgrade, the game closes the screen before this runs (IDA).
+            // Pausing now would freeze everyone, because no window is left to end the pause.
+            if (!__instance.window.activeSelf)
+                return;
+
             RewardInputGracePatches.Begin();
 
             if (!GameManager.Instance.player.playerInput.CanInput())
@@ -54,6 +59,8 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.UI
         {
             if (__state < 0 || __instance.GetRefreshesUsed() == __state)
                 return;
+
+            PickTimer.Restart();
 
             // Same exceptions as when opening the screen.
             if (InteractableShadyGuy.currentlyInteracting != null || !GameManager.Instance.player.playerInput.CanInput())

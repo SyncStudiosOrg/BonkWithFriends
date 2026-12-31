@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Megabonk.BonkWithFriends.IO;
+using Megabonk.BonkWithFriends.Managers;
 
 namespace Megabonk.BonkWithFriends.Networking.Messages.Server;
 
@@ -13,6 +15,10 @@ internal sealed class GameStartedMessage : MessageBase {
     // Host settings for the whole match, see Managers.ChestSharing.
     internal bool SharedChests { get; set; }
     internal float ChestPricePerExtraPlayer { get; set; }
+    internal bool Endless { get; set; }
+    internal CoopChallenge CoopChallenge { get; set; }
+    // What the whole team has unlocked, see Managers.SharedUnlocks.
+    internal List<UnlockId> Unlocks { get; set; } = new();
 
     public override void Serialize(NetworkWriter writer) {
         writer.Write(Map);
@@ -21,6 +27,9 @@ internal sealed class GameStartedMessage : MessageBase {
         writer.Write(ChallengeName ?? string.Empty);
         writer.Write(SharedChests);
         writer.Write(ChestPricePerExtraPlayer);
+        writer.Write(Endless);
+        writer.Write((byte)CoopChallenge);
+        SharedUnlocks.Write(writer, Unlocks);
     }
 
     public override void Deserialize(NetworkReader reader) {
@@ -30,5 +39,8 @@ internal sealed class GameStartedMessage : MessageBase {
         ChallengeName = reader.ReadString();
         SharedChests = reader.ReadBoolean();
         ChestPricePerExtraPlayer = reader.ReadSingle();
+        Endless = reader.ReadBoolean();
+        CoopChallenge = CoopChallenges.FromByte(reader.ReadByte());
+        Unlocks = SharedUnlocks.Read(reader);
     }
 }

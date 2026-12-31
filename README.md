@@ -10,7 +10,13 @@ Play Megabonk in co-op with your friends over Steam. No port forwarding needed.
 * **Boss rally:** if you're far away when a stage boss is summoned, you can teleport to the fight.
 * **Party panel:** see your teammates' health, level, weapons, distance and ping.
 * **Voice and text chat:** voice gets quieter with distance during a run.
-* **Team ping:** mark a spot for everyone with a beam and a minimap arrow.
+* **Team ping:** mark a spot, enemy or object for everyone with a beam and a minimap arrow.
+* **Team stats:** the end screen shows everyone's damage, kills and revives.
+* **Endless:** keep going to the next map after the final boss. The host turns it on in the lobby.
+* **Team quests:** 20 co-op quests that give silver.
+* **Co-op challenges:** pick an extra rule for the run in the lobby and win silver.
+* **Shared unlocks:** what one player has unlocked can show up for everyone during the run.
+* **Content check:** warns you and the host when you join with different game content.
 * **Quickplay:** join a public lobby, or open one if there are none.
 
 Lobbies hold 4 players by default.
@@ -21,7 +27,7 @@ Lobbies hold 4 players by default.
 
 **Manually:**
 
-1. Install [BepInEx 6 IL2CPP](https://github.com/BepInEx/BepInEx/releases) into your Megabonk folder.
+1. Download [BepInExPack IL2CPP](https://thunderstore.io/package/BepInEx/BepInExPack_IL2CPP/) 6.0.794 or newer and put the contents of its `BepInExPack` folder into your Megabonk folder.
 2. Download the latest release zip and extract it into its own folder inside `BepInEx/plugins/`.
 3. Start the game with Steam running.
 
@@ -59,8 +65,9 @@ These are the ones hosts change most often:
 | `EnemySpawnRate` | 1.5 | How fast enemies spawn |
 | `EnemyHpModifer` | 1.5 | Enemy health |
 | `LevelSync` | off | Share XP, levels and earned gold |
-| `PauseSync` | off | Pause for everyone while someone is in a menu or picking a reward |
+| `PauseSync` | off | Pause for everyone while someone is in a menu or picking a reward. Rewards are picked automatically after 30 seconds |
 | `SharedChests` | on | Everyone gets a reward from opened chests |
+| `SharedUnlocks` | on | Everyone can find what one player has unlocked |
 | `ChestPricePerExtraPlayer` | 0.25 | Extra chest cost per additional player |
 
 ## Bugs and feedback

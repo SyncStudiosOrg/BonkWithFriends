@@ -22,10 +22,13 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Items
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(InteractablePortalFinal), nameof(InteractablePortalFinal.GetInteractString))]
-        private static void PortalFinal_GetInteractString_Postfix(InteractablePortalFinal __instance)
+        private static void PortalFinal_GetInteractString_Postfix(InteractablePortalFinal __instance, ref string __result)
         {
             if (SteamNetworkManager.Mode == SteamNetworkMode.None || __instance == null)
                 return;
+
+            if (Managers.EndlessRun.Active)
+                __result = "Go to the next map";
 
             Managers.MatchContext.Current?.SpawnedObjects.EnsureFinalInteractableRegistered(
                 __instance.gameObject, SpawnedObjectManager.FinalPortalReservedId);

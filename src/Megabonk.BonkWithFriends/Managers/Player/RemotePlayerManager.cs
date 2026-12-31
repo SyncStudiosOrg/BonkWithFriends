@@ -182,6 +182,8 @@ namespace Megabonk.BonkWithFriends.Managers.Player
             return _state.AreAllPlayersDead();
         }
 
+        public bool IsAnyPlayerDead() => _state != null && _state.IsAnyPlayerDead();
+
         public void FillAllPlayerTargets(List<PlayerTarget> dst)
         {
             if (dst == null)
@@ -359,6 +361,14 @@ namespace Megabonk.BonkWithFriends.Managers.Player
                 {
                     player.State = state;
                 }
+            }
+
+            public bool IsAnyPlayerDead()
+            {
+                foreach (var player in _remotePlayers.Values)
+                    if (player && player.State.IsDead)
+                        return true;
+                return false;
             }
 
             public bool AreAllPlayersDead()

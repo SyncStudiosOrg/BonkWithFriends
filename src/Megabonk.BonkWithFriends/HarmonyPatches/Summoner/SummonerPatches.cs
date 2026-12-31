@@ -176,6 +176,8 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Spawning
         [HarmonyPatch(typeof(SummonerController), nameof(SummonerController.OnBossDied))]
         private static void OnBossDied(bool __0)
         {
+            // Also runs on clients, when the host tells them.
+            Managers.CoopChallenges.OnStageBossDied();
 
             if (SteamNetworkLobbyManager.State != SteamNetworkLobbyState.Joined || SteamNetworkManager.Mode != SteamNetworkMode.Server)
                 return;

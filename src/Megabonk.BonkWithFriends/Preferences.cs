@@ -57,6 +57,8 @@ namespace Megabonk.BonkWithFriends
         public static ConfigEntry<KeyCode> PingKey;
         public static ConfigEntry<bool> SharedChests;
         public static ConfigEntry<float> ChestPricePerExtraPlayer;
+        public static ConfigEntry<bool> EndlessRun;
+        public static ConfigEntry<bool> SharedUnlocks;
 
         public static ConfigEntry<bool> BossRally;
         public static ConfigEntry<float> BossRallyDistance;
@@ -102,7 +104,7 @@ namespace Megabonk.BonkWithFriends
             HostEnemySpawnBudgetMs = config.Bind("Performance", "HostEnemySpawnBudgetMs", 2f, "Ordinary host spawning time budget in milliseconds (0.1-10). Checked between cards; one native spawn cannot be interrupted. At least one attempt is allowed per frame.");
             ClientEnemySpawnsPerFrame = config.Bind("Performance", "ClientEnemySpawnsPerFrame", 4, "Maximum ordinary enemy creations per client frame (1-64). Bosses and enemies required by a special attack bypass the queue.");
             ClientEnemySpawnBudgetMs = config.Bind("Performance", "ClientEnemySpawnBudgetMs", 2f, "Client enemy creation time budget in milliseconds (0.1-10). At least one queued spawn is processed; a single native spawn cannot be interrupted.");
-            PauseSync = config.Bind("General", "PauseSync", false, "When enabled on the host, pause gameplay for everyone while any player has a pause menu, level-up, chest, shrine or other reward choice open.");
+            PauseSync = config.Bind("General", "PauseSync", false, "When enabled on the host, pause gameplay for everyone while any player has a pause menu, level-up, chest, shrine or other reward choice open. Rewards are then picked automatically after 30 seconds.");
 
             PauseSync.SettingChanged += OnPauseSyncSettingChanged;
 
@@ -117,7 +119,9 @@ namespace Megabonk.BonkWithFriends
 
             SharedChests = config.Bind("General", "SharedChests", true, "Host setting, fixed when a match starts. A chest opened by one player also gives every other living player its reward for free; only the player who opened it pays.");
             ChestPricePerExtraPlayer = config.Bind("General", "ChestPricePerExtraPlayer", 0.25f, "Host setting, fixed when a match starts. With SharedChests on, a bought chest costs this much more for each player beyond the first (0.25 = +25% per extra player; 0 = no increase; at most 10). Free chests stay free.");
-            PingKey = config.Bind("General", "PingKey", KeyCode.Mouse2, "Key that marks the spot you are looking at for the whole team: a beam of your colour and an arrow on the minimap, for 6 seconds. Mouse2 is the middle mouse button. None disables it.");
+            EndlessRun = config.Bind("General", "EndlessRun", false, "Host setting, also a button in the lobby. Beating a map's final boss takes you to the next map instead of ending the run. Needs Forest or Desert.");
+            SharedUnlocks = config.Bind("General", "SharedUnlocks", true, "Host setting, fixed when a match starts. Items, weapons and tomes that one player has unlocked can show up for everyone during the run. Nobody's save changes.");
+            PingKey = config.Bind("General", "PingKey", KeyCode.Mouse2, "Key that marks the spot, enemy or object you are looking at for the whole team: a beam of your colour and an arrow on the minimap, for 6 seconds. Mouse2 is the middle mouse button. None disables it.");
 
             BossRally = config.Bind("Boss Rally", "BossRally", true, "Host setting. When a stage boss is summoned and a living teammate is farther than BossRallyDistance, delay the spawn by BossRallyCountdownSeconds and offer far teammates a teleport to the boss.");
             BossRallyDistance = config.Bind("Boss Rally", "BossRallyDistance", 400f, "Host setting. Teammates farther than this from the boss spawner (world units) are offered the teleport.");

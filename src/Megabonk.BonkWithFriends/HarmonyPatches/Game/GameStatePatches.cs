@@ -76,6 +76,13 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
                     $"match state is {match?.GameState?.State.ToString() ?? "<no match>"}, not GameStarted");
             }
 
+            if (Managers.CoopChallenges.IsActive(Managers.CoopChallenge.OneFall) &&
+                (IsLocalPlayerDead(match) || match.RemotePlayers?.IsAnyPlayerDead() == true))
+            {
+                TriggerNetworkGameOver(broadcastToClients: true, "a player died in the One Fall challenge");
+                return true;
+            }
+
             if (!IsLocalPlayerDead(match))
                 return LogTerminalCheckBail("local player is alive");
 

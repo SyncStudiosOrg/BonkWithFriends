@@ -13,6 +13,7 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
         private static bool _isNetworkLoading = false;
         private static bool _nextStageLoadStarted;
         private static int _nextStageLoadInitialIndex;
+        private static bool _isFirstLoad;
 
         internal static bool IsNetworkLoading => _isNetworkLoading;
         internal static void SetNetworkLoading(bool value) => _isNetworkLoading = value;
@@ -24,6 +25,7 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
             __state = false;
             if (SteamNetworkManager.Mode == SteamNetworkMode.Server)
             {
+                _isFirstLoad = MapController.index < 0;
                 // The first load goes from -1 to 0 from the menu and unloads no gameplay scene.
                 // Setting the flag there would block the first boss exit.
                 if (MapController.index >= 0)
@@ -40,6 +42,15 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
                 }
                 __state = true;
                 Networking.Handlers.PlayerSystem.ReviveAllAndBroadcast();
+
+                // Endless: from the final boss to the next map's first stage.
+                if (!_isFirstLoad && MapController.isFinalBossStage && Managers.EndlessRun.Active &&
+                    !Managers.EndlessRun.EnterMap(Managers.EndlessRun.NextMap(), Managers.EndlessRun.MapsCleared + 1))
+                {
+                    _nextStageLoadStarted = false;
+                    __state = false;
+                    return false;
+                }
                 return true;
             }
 
@@ -65,17 +76,27 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
             {
                 int newIndex = MapController.index;
 
-                if (newIndex == 0) return;
+                if (_isFirstLoad) return;
+                // Index 0 is the next map in Endless. Its final boss was already counted.
+                if (newIndex > 0)
+                    Managers.Party.TeamQuests.OnStageCleared();
 
                 ModLogger.Diag($"[Portal] Host advanced stage; fromStage={_nextStageLoadInitialIndex}, toStage={newIndex}. Publishing LoadStage.");
                 Managers.MatchContext.Current?.HostEnemies?.Dispose();
 
-                var msg = new LoadStageMessage { StageIndex = newIndex };
+                var msg = new LoadStageMessage
+                {
+                    StageIndex = newIndex,
+                    Map = (int)MapController.currentMap.eMap,
+                    MapsCleared = Managers.EndlessRun.MapsCleared
+                };
                 SteamNetworkServer.Instance.BroadcastMessage(msg);
             }
             else if (SteamNetworkManager.Mode == SteamNetworkMode.Client && _isNetworkLoading)
             {
                 Managers.MatchContext.Current?.TimeSync.Initialize();
+                if (MapController.index > 0)
+                    Managers.Party.TeamQuests.OnStageCleared();
 
                 _isNetworkLoading = false;
             }

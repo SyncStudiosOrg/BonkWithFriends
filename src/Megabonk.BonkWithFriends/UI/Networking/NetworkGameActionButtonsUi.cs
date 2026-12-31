@@ -48,6 +48,18 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
     private UnityAction _onReadyButtonClickedAction;
     private TextMeshProUGUI _readybuttonTextTmp;
 
+    private Button _endlessButton;
+    private UnityAction _onEndlessButtonClickedAction;
+    private TextMeshProUGUI _endlessButtonTextTmp;
+
+    private Button _challengeButton;
+    private UnityAction _onChallengeButtonClickedAction;
+    private TextMeshProUGUI _challengeButtonTextTmp;
+    private Managers.CoopChallenge _shownChallenge;
+
+    private Button _goalsButton;
+    private UnityAction _onGoalsButtonClickedAction;
+
     private Transform _backButtonTranform;
     private GameObject _backButtonGameObject;
     private Button _backButton;
@@ -92,18 +104,23 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
         CustomUiHelper.FixCustomMyButtonNormal(_readyMyButtonNormal);
         _readybuttonTextTmp = _readyButtonGameObject.GetComponentInChildren<TextMeshProUGUI>();
 
-        // The match starts by itself once everyone is ready.
-        var unusedStartButton = transform.Find("B_Start");
-        unusedStartButton.gameObject.SetActive(false);
+        // The match starts by itself once everyone is ready, so the bundle's Start button is free
+        // for Endless.
+        var endlessButtonGameObject = transform.Find("B_Start").gameObject;
+        _endlessButton = endlessButtonGameObject.GetComponent<Button>();
+        CustomUiHelper.FixCustomMyButtonNormal(endlessButtonGameObject.AddComponent<MyButtonNormal>());
+        _endlessButtonTextTmp = endlessButtonGameObject.GetComponentInChildren<TextMeshProUGUI>();
+        endlessButtonGameObject.SetActive(true);
+        _challengeButton = AddButton(endlessButtonGameObject, "B_Challenge", out _challengeButtonTextTmp);
+        _goalsButton = AddButton(endlessButtonGameObject, "B_Goals", out var goalsButtonTextTmp);
+        if (goalsButtonTextTmp)
+            goalsButtonTextTmp.text = "Challenges & Quests";
 
         _backButtonTranform = transform.Find("B_Back");
         _backButtonGameObject = _backButtonTranform.gameObject;
         _backButton = _backButtonGameObject.GetComponent<Button>();
         _backButtonNormal = _backButtonGameObject.AddComponent<MyButtonNormal>();
         CustomUiHelper.FixCustomMyButtonNormal(_backButtonNormal);
-        // The layout is fixed, so move this up into the gap left by the Start button.
-        _backButtonGameObject.GetComponent<RectTransform>().anchoredPosition =
-            unusedStartButton.GetComponent<RectTransform>().anchoredPosition;
 
         _patchedMethods = new HashSet<MethodInfo>();
 
@@ -134,6 +151,14 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
         } else {
             SetReadyButtonText(false);
         }
+
+        _onEndlessButtonClickedAction = (UnityAction)OnEndlessButtonClicked;
+        _endlessButton.onClick.AddListener(_onEndlessButtonClickedAction);
+        _onChallengeButtonClickedAction = (UnityAction)OnChallengeButtonClicked;
+        _challengeButton.onClick.AddListener(_onChallengeButtonClickedAction);
+        _onGoalsButtonClickedAction = (UnityAction)LobbyGoalsPanel.Toggle;
+        _goalsButton.onClick.AddListener(_onGoalsButtonClickedAction);
+        RefreshRunOptions();
 
         _onBackButtonClickedAction = (UnityAction)OnBackButtonClicked;
         _backButton.onClick.AddListener(_onBackButtonClickedAction);
@@ -416,6 +441,80 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
         NetworkLobbyUi.Instance?.GoToNetworkLobby();
     }
 
+    private void OnEndlessButtonClicked() {
+        var lobby = SteamNetworkLobby.Instance;
+        if (lobby == null || !lobby.OwnedByUs())
+            return;
+
+        bool endless = !lobby.Endless;
+        lobby.SetEndless(endless);
+        // Remembered for the next lobby.
+        Preferences.EndlessRun.Value = endless;
+        RefreshRunOptions();
+
+        if (endless && !IsEndlessMap(lobby.Map))
+            ToastNotification.Show("Endless needs Forest or Desert", 3f);
+    }
+
+    // Everyone sees it, only the host can change it.
+    internal void RefreshRunOptions() {
+        if (!_endlessButton)
+            return;
+
+        var lobby = SteamNetworkLobby.Instance;
+        _endlessButton.interactable = lobby?.OwnedByUs() ?? false;
+        if (_endlessButtonTextTmp)
+            _endlessButtonTextTmp.text = lobby?.Endless == true ? "Endless: On" : "Endless: Off";
+
+        var challenge = lobby?.CoopChallenge ?? Managers.CoopChallenge.None;
+        _challengeButton.interactable = _endlessButton.interactable;
+        if (_challengeButtonTextTmp)
+            _challengeButtonTextTmp.text = $"Challenge: {Managers.CoopChallenges.Name(challenge)}";
+
+        // The button has no room for the rule.
+        if (challenge == _shownChallenge || !gameObject.activeInHierarchy)
+            return;
+        if (challenge != Managers.CoopChallenge.None)
+            ToastNotification.Show($"{Managers.CoopChallenges.Name(challenge)}: {Managers.CoopChallenges.Rule(challenge)}", 5f);
+        _shownChallenge = challenge;
+    }
+
+    // The bundle has no buttons for these. Copy the Endless one, put it above Back, and make room for
+    // the extra row by moving Back down and growing the panel.
+    private Button AddButton(GameObject endlessButton, string buttonName, out TextMeshProUGUI text) {
+        var copy = Instantiate(endlessButton, transform, false);
+        copy.name = buttonName;
+        text = copy.GetComponentInChildren<TextMeshProUGUI>();
+        if (text) {
+            text.enableAutoSizing = true;
+            text.fontSizeMin = 12f;
+            text.fontSizeMax = text.fontSize;
+            text.enableWordWrapping = false;
+        }
+
+        var row = endlessButton.GetComponent<RectTransform>().anchoredPosition
+                  - _readyButtonGameObject.GetComponent<RectTransform>().anchoredPosition;
+        var back = transform.Find("B_Back").GetComponent<RectTransform>();
+        copy.GetComponent<RectTransform>().anchoredPosition = back.anchoredPosition;
+        copy.transform.SetSiblingIndex(back.GetSiblingIndex());
+        back.anchoredPosition += row;
+
+        var panel = GetComponent<RectTransform>();
+        panel.sizeDelta += new Vector2(0f, Mathf.Abs(row.y));
+        return copy.GetComponent<Button>();
+    }
+
+    private void OnChallengeButtonClicked() {
+        var lobby = SteamNetworkLobby.Instance;
+        if (lobby == null || !lobby.OwnedByUs())
+            return;
+
+        lobby.SetCoopChallenge(Managers.CoopChallenges.Next(lobby.CoopChallenge));
+        NetworkLobbyWindowUi.Instance?.RefreshRunOptions();
+    }
+
+    private static bool IsEndlessMap(EMap map) => map == EMap.None || Managers.EndlessRun.Supports(map);
+
     private void OnReadyButtonClicked() {
         var steamNetworkLobbyMember = SteamNetworkLobby.Instance.GetMember(BWFSteamManager.Instance.CurrentUserId);
         if (steamNetworkLobbyMember == null)
@@ -431,6 +530,8 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
             }
         }
 
+        if (newIsReady)
+            Managers.SharedUnlocks.SendLocal();
         SteamNetworkLobby.Instance?.MemberSetReady(newIsReady);
 
         SetReadyButtonText(newIsReady);
@@ -453,6 +554,9 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
         if (isHost) {
             if (SteamNetworkLobby.Instance.Map == EMap.None) {
                 return "Please select a map first";
+            }
+            if (SteamNetworkLobby.Instance.Endless && !IsEndlessMap(SteamNetworkLobby.Instance.Map)) {
+                return "Endless needs Forest or Desert. Pick another map or turn it off.";
             }
         }
 
@@ -538,13 +642,20 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
             // Clients start with exactly these settings (WorldSystem.HandleGameStarted). Chest
             // sharing stays the same for the whole match.
             Managers.ChestSharing.Configure(Preferences.SharedChests.Value, Preferences.ChestPricePerExtraPlayer.Value);
+            Managers.EndlessRun.Configure(lobby.Endless, eMap);
+            Managers.CoopChallenges.Configure(lobby.CoopChallenge);
+            var teamUnlocks = Managers.SharedUnlocks.CollectTeam();
+            Managers.SharedUnlocks.Apply(teamUnlocks);
             SteamNetworkServer.Instance?.BroadcastMessage(new GameStartedMessage {
                 Map = (int)eMap,
                 Tier = tierIdx,
                 Seed = seed,
                 ChallengeName = challengeName,
                 SharedChests = Managers.ChestSharing.Enabled,
-                ChestPricePerExtraPlayer = Managers.ChestSharing.PricePerExtraPlayer
+                ChestPricePerExtraPlayer = Managers.ChestSharing.PricePerExtraPlayer,
+                Endless = Managers.EndlessRun.Active,
+                CoopChallenge = Managers.CoopChallenges.Current,
+                Unlocks = teamUnlocks
             });
 
             ModLogger.Msg($"[StartMatch#{diagId}] all members ready — broadcast GameStarted (map={eMap}, tier={tierIdx}, seed={seed}, challenge='{challengeName}')");
@@ -592,6 +703,7 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
         NetworkLobbyWindowUi.Instance?.SetNetworkLobbyUiType(NetworkLobbyUiType.NetworkGameLobby);
         SteamNetworkLobby.Instance?.SetNetworkLobbyUiType(NetworkLobbyUiType.NetworkGameLobby);
 
+        RefreshRunOptions();
         ParentWindow?.startBtn = _characterSelectionMyButtonNormal;
         ParentWindow?.alwaysUseStartBtn = true;
 
@@ -617,6 +729,8 @@ public sealed class NetworkGameActionButtonsUi : MonoBehaviour {
         _characterSelectionButton.onClick.RemoveListener(_onCharacterSelectionButtonClickedAction);
         _mapSelectionButton.onClick.RemoveListener(_onMapSelectionButtonClickedAction);
         _readyButton.onClick.RemoveListener(_onReadyButtonClickedAction);
+        _endlessButton.onClick.RemoveListener(_onEndlessButtonClickedAction);
+        _challengeButton.onClick.RemoveListener(_onChallengeButtonClickedAction);
         _backButton.onClick.RemoveListener(_onBackButtonClickedAction);
     }
 }

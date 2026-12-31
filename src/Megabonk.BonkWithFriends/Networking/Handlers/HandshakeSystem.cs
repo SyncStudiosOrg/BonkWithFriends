@@ -63,6 +63,7 @@ namespace Megabonk.BonkWithFriends.Networking.Handlers
 
             var response = new ServerHelloMessage(_localVersion);
             SteamNetworkServer.Instance?.SendMessage(response, clientSteamId);
+            ContentCheckSystem.SendTo(clientSteamId);
 
             ModLogger.Msg($"[HandshakeSystem] Sent ServerHello to {clientSteamId} (version {_localVersion})");
         }
@@ -89,6 +90,7 @@ namespace Megabonk.BonkWithFriends.Networking.Handlers
                 return;
             }
 
+            Managers.SharedUnlocks.SendLocal();
             ModLogger.Diag($"[Handshake] Host version accepted; clientVersion={_localVersion}, hostVersion={serverVersion}, host={message.SteamUserId}.");
         }
 

@@ -119,6 +119,12 @@ public sealed class NetworkLobbyWindowUi : MonoBehaviour {
         SetNetworkLobbyUiType(NetworkLobbyUiType.NetworkLobby);
 
         Instance = this;
+
+        try {
+            LobbyGoalsPanel.Create(transform, _networkLobbyHeaderTextTmp.font);
+        } catch (Exception ex) {
+            ModLogger.Error("Could not add the challenges and quests to the lobby.", ex);
+        }
     }
 
     private void SubscribeToCallbacksAndCallResults() {
@@ -160,7 +166,13 @@ public sealed class NetworkLobbyWindowUi : MonoBehaviour {
         Refresh();
     }
 
+    internal void RefreshRunOptions() {
+        _networkGameActionButtonsUi?.RefreshRunOptions();
+        LobbyGoalsPanel.Refresh();
+    }
+
     private void OnUpdateLobbyData(SteamNetworkLobby steamNetworkLobby) {
+        RefreshRunOptions();
         if (!gameObject.activeInHierarchy)
             return;
 
@@ -245,6 +257,8 @@ public sealed class NetworkLobbyWindowUi : MonoBehaviour {
             ShowGameActionButtons();
             ModLogger.Msg($"[{nameof(Refresh)}] {_steamNetworkLobby.NetworkLobbyUiType}");
         }
+
+        LobbyGoalsPanel.Refresh();
 
         _networkLobbyWindow.FindAllButtonsInWindow();
         UiUtility.RebuildUi(transform);
@@ -343,10 +357,13 @@ public sealed class NetworkLobbyWindowUi : MonoBehaviour {
         _networkGameButtonsContainerGameObject.SetActive(false);
 
         _networkGameActionButtonsContainerGameObject.SetActive(true);
+        _networkGameActionButtonsUi.RefreshRunOptions();
     }
 
     internal void HideGameActionButtons() {
         _networkGameActionButtonsContainerGameObject.SetActive(false);
+        // The button that closes it is gone now.
+        LobbyGoalsPanel.Hide();
 
         _networkGameButtonsContainerGameObject.SetActive(true);
     }

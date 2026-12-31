@@ -1,6 +1,7 @@
 using HarmonyLib;
 
 using Assets.Scripts.Managers;
+using Assets.Scripts.UI.InGame.Rewards;
 using Assets.Scripts.Utility;
 using Megabonk.BonkWithFriends.Networking.Steam;
 using Megabonk.BonkWithFriends.Networking.Handlers;
@@ -13,10 +14,12 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.UI
     {
         [HarmonyPostfix]
         [HarmonyPatch(nameof(EncounterUi.Open))]
-        private static void Open_Postfix()
+        private static void Open_Postfix(EEncounter encounterType)
         {
             if (SteamNetworkManager.Mode == SteamNetworkMode.None)
                 return;
+
+            PickTimer.SetEncounterType(encounterType);
 
             PauseSyncSystem.SetLocalPauseSource(LocalPauseSource.Encounter, true);
             RewardInputGracePatches.Begin();

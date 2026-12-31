@@ -14,6 +14,9 @@ namespace Megabonk.BonkWithFriends.Managers.Revive
 
         public void OnPlayerDied(ulong steamId, string playerName, Vector3 deathPosition)
         {
+            if (CoopChallenges.IsActive(CoopChallenge.NoRevives))
+                return;
+
             if (SteamNetworkManager.Mode == SteamNetworkMode.Server)
             {
                 SteamNetworkServer.Instance?.BroadcastMessage(new ReviveShrineSpawnMessage

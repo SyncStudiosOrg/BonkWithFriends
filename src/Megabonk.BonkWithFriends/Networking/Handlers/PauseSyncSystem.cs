@@ -39,6 +39,10 @@ internal static class PauseSyncSystem
     internal static bool IsLiveGameplay =>
         Managers.MatchContext.Current?.GameState.HasGameStarted == true;
 
+    // On a client this is only true once the host accepted the pause.
+    internal static bool IsLocalPlayerPausing =>
+        PausedPlayers.Contains(LocalSteamIdentity.UserId.m_SteamID);
+
     internal static bool CanLocalPlayerUnpause()
     {
         if (_applyingNetworkState ||

@@ -129,6 +129,7 @@ namespace Megabonk.BonkWithFriends.Managers
             HarmonyPatches.UI.ChestWindowUiPatches.ClearState();
             HarmonyPatches.UI.RewardInputGracePatches.ClearState();
             HarmonyPatches.UI.RewardGrace.ClearState();
+            HarmonyPatches.UI.PickTimer.ClearState();
             BossRally.BossRallyManager.ClearState();
             Player.PlayerInvulnerability.Clear();
             Ping.TeamPingManager.ClearState();
@@ -236,6 +237,8 @@ namespace Megabonk.BonkWithFriends.Managers
             Networking.Handlers.PauseSyncSystem.Reset(restoreTime: true);
             HarmonyPatches.Player.PlayerPatches.ResetXpSyncBatch();
             HarmonyPatches.Game.MapControllerPatches.ResetFinalStageLatch();
+            Party.TeamStats.ClearState();
+            Party.TeamQuests.OnRunStarted();
             Current = new MatchContext();
 
             // EndMatch removes this again. Otherwise it fires twice after hosting a second time.
@@ -314,6 +317,7 @@ namespace Megabonk.BonkWithFriends.Managers
             HarmonyPatches.UI.EncounterUiPatches.ClearState();
             HarmonyPatches.UI.ChestWindowUiPatches.ClearState();
             HarmonyPatches.UI.RewardGrace.ClearState();
+            HarmonyPatches.UI.PickTimer.ClearState();
             BossRally.BossRallyManager.ClearState();
             Player.PlayerInvulnerability.Clear();
             Ping.TeamPingManager.ClearState();
@@ -323,6 +327,11 @@ namespace Megabonk.BonkWithFriends.Managers
             HarmonyPatches.Combat.AuraSyncPatches.ClearState();
 
             Party.PartyStatus.ClearState();
+            Party.TeamQuests.OnRunEnded();
+            Party.TeamStats.ClearState();
+            EndlessRun.ClearState();
+            CoopChallenges.ClearState();
+            SharedUnlocks.ClearMatch();
             UI.Party.PartyHud.ClearState();
 
             HarmonyPatches.Items.NetworkRarityState.Clear();

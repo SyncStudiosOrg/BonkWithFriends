@@ -68,6 +68,18 @@ internal static class ModeGatedPatches
                 nameof(SharedChestPatches.ChestPriceScope_Prefix), nameof(SharedChestPatches.ChestPriceScope_Finalizer));
             ModLogger.Diag("[ModeGatedPatches] Installed shared-chest price patches.");
 
+            var endless = typeof(Managers.EndlessRun);
+            Bracket(typeof(Assets.Scripts.Inventory.Stats.EnemyStats), nameof(Assets.Scripts.Inventory.Stats.EnemyStats.GetHp), endless,
+                nameof(Managers.EndlessRun.ThirdStageStats_Prefix), nameof(Managers.EndlessRun.Hp_Finalizer));
+            Bracket(typeof(Assets.Scripts.Inventory.Stats.EnemyStats), nameof(Assets.Scripts.Inventory.Stats.EnemyStats.GetDamage), endless,
+                nameof(Managers.EndlessRun.ThirdStageStats_Prefix), nameof(Managers.EndlessRun.Damage_Finalizer));
+
+            var challenges = typeof(Managers.CoopChallenges);
+            Patch(AccessTools.Method(typeof(Assets.Scripts.Inventory.Stats.EnemyStats), nameof(Assets.Scripts.Inventory.Stats.EnemyStats.GetHp)),
+                challenges, null, nameof(Managers.CoopChallenges.GetHp_Postfix));
+            Patch(AccessTools.Method(typeof(Assets.Scripts.Inventory.Stats.EnemyStats), nameof(Assets.Scripts.Inventory.Stats.EnemyStats.GetDamage)),
+                challenges, null, nameof(Managers.CoopChallenges.GetDamage_Postfix));
+
             Prefix(typeof(Assets.Scripts.Inventory__Items__Pickups.PlayerHealth), nameof(Assets.Scripts.Inventory__Items__Pickups.PlayerHealth.Damage),
                 typeof(Player.PlayerInvulnerabilityPatches), nameof(Player.PlayerInvulnerabilityPatches.Damage_Prefix));
         }

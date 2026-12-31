@@ -12,6 +12,7 @@ using Megabonk.BonkWithFriends.MonoBehaviours.Camera;
 using Megabonk.BonkWithFriends.Networking.Messages.Client;
 using Megabonk.BonkWithFriends.Networking.Messages.Server;
 using Megabonk.BonkWithFriends.Networking.Steam;
+using Megabonk.BonkWithFriends.Steam;
 using Megabonk.BonkWithFriends.UI;
 using Steamworks;
 using UnityEngine;
@@ -294,12 +295,12 @@ namespace Megabonk.BonkWithFriends.Components
             }
             else if (SteamNetworkManager.Mode == SteamNetworkMode.Server)
             {
-                ProcessRevive();
+                ProcessRevive(LocalSteamIdentity.UserId.m_SteamID);
             }
         }
 
         // Host: revives the player and tells every client.
-        public void ProcessRevive()
+        public void ProcessRevive(ulong reviverSteamId)
         {
             ModLogger.Msg(
                 $"[ReviveShrine] Host processing revive for player {_deadPlayerSteamId}");
@@ -307,8 +308,12 @@ namespace Megabonk.BonkWithFriends.Components
             SteamNetworkServer.Instance?.BroadcastMessage(new PlayerRevivedMessage
             {
                 PlayerSteamId = _deadPlayerSteamId,
+                ReviverSteamId = reviverSteamId,
                 RevivePosition = transform.position
             });
+
+            if (reviverSteamId == LocalSteamIdentity.UserId.m_SteamID)
+                Managers.Party.TeamStats.AddLocalRevive();
 
             ExecuteRevive();
 

@@ -69,8 +69,22 @@ internal static class BossPortalAuthorityPatches
 
     [HarmonyPrefix]
     [HarmonyPatch(typeof(InteractablePortalFinal), nameof(InteractablePortalFinal.Interact))]
-    private static bool InteractablePortalFinal_Interact_Prefix(ref bool __result) =>
-        AllowAuthoritativeInteraction(ref __result);
+    private static bool InteractablePortalFinal_Interact_Prefix(InteractablePortalFinal __instance, ref bool __result)
+    {
+        if (!AllowAuthoritativeInteraction(ref __result))
+            return false;
+        if (!Managers.EndlessRun.Active)
+            return true;
+
+        // Vanilla ends the run here. Endless goes on to the next map.
+        __result = !__instance.done;
+        if (__result)
+        {
+            __instance.done = true;
+            Managers.EndlessRun.LeaveFinalStage();
+        }
+        return false;
+    }
 
     [HarmonyPrefix]
     [HarmonyPatch(typeof(InteractableGhostBossLeave), nameof(InteractableGhostBossLeave.Interact))]

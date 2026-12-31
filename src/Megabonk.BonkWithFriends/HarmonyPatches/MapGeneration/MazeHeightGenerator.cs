@@ -13,7 +13,7 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
         {
             if (SteamNetworkManager.Mode == SteamNetworkMode.None) return;
 
-            seed = SteamNetworkLobby.Instance.Seed;
+            seed = Managers.EndlessRun.MapSeed;
         }
 
         [HarmonyPrefix]
@@ -22,7 +22,7 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
         {
             if (SteamNetworkManager.Mode == SteamNetworkMode.None) return;
 
-            seed = SteamNetworkLobby.Instance.Seed;
+            seed = Managers.EndlessRun.MapSeed;
         }
 
         [HarmonyPrefix]
@@ -31,7 +31,7 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Game
         {
             if (SteamNetworkManager.Mode == SteamNetworkMode.None) return;
 
-            seed = SteamNetworkLobby.Instance.Seed;
+            seed = Managers.EndlessRun.MapSeed;
         }
     }
 }

@@ -535,7 +535,27 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Enemies
         [HarmonyPatch]
         public static class EnemyManager_GetNumMaxEnemies_Patch
         {
+            // The game never creates more than 700 enemy objects, not even for bosses (IDA). Our
+            // cap can be higher (550 x 5 at the highest setting), so raise that too.
+            private const int PoolLimit = 3000;
+            // Left free for bosses and other forced spawns.
+            private const int PoolReserve = 200;
+
             private static float SpawnRateMultiplier => Preferences.EnemySpawnRate.Value;
+
+            // Call this before anything else touches enemies or weapons. Their hit buffers get
+            // their size from this number once. Clients need it too, they create the same enemies.
+            internal static void RaisePoolLimit()
+            {
+                try
+                {
+                    EnemyManager.maxNumEnemiesPooled = PoolLimit;
+                }
+                catch (Exception ex)
+                {
+                    ModLogger.Error("[EnemyPatches] Could not raise the enemy pool limit.", ex);
+                }
+            }
 
             [HarmonyPostfix]
             [HarmonyPatch(typeof(EnemyManager), nameof(EnemyManager.GetNumMaxEnemies))]
@@ -544,7 +564,7 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.Enemies
                 if (SteamNetworkManager.Mode == SteamNetworkMode.Server && SpawnRateMultiplier > 0f)
                 {
                     float newMax = __result * SpawnRateMultiplier;
-                    __result = Mathf.Max(1, Mathf.CeilToInt(newMax));
+                    __result = Mathf.Clamp(Mathf.CeilToInt(newMax), 1, PoolLimit - PoolReserve);
                 }
             }
         }

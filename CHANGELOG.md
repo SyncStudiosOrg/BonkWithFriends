@@ -1,5 +1,41 @@
 # Changelog
 
+## 1.0.2
+
+Everyone needs to be on 1.0.2, the mod only connects players on the same version.
+
+### Fixed
+
+* The game no longer freezes for everyone with `PauseSync` on when you level up and have nothing left to upgrade.
+
+## 1.0.1
+
+Everyone needs to be on 1.0.1, the mod only connects players on the same version.
+
+### New
+
+* **Endless.** The host can turn it on with the **Endless** button in the lobby, and everyone sees whether it's on. Beating a final boss takes you to the next map instead of ending the run, and you keep your items. Forest and Desert take turns, always with all three stages. From the second map on, every stage counts as a third stage, and each map adds 50% enemy health and 20% enemy damage on top. The run ends when everyone is dead. You need to start on Forest or Desert.
+* **Team quests.** There are 20 quests for playing with at least one other player, like clearing 3 stages in a row with nobody dying. You can see them and your progress with the **Challenges & Quests** button in the lobby, and in the **Mod** page of the settings. The silver is added by itself once you leave the lobby.
+* **Co-op challenges.** The host can pick an extra rule for the run in the lobby with the **Challenge** button, or by clicking it in the **Challenges & Quests** list. You win by beating the last boss of the tier you picked with at least 2 players, and each challenge gives silver the first time.
+  * **One Fall:** the run ends as soon as one player dies.
+  * **No Revives:** dead players only come back on the next stage.
+  * **Stay Close:** you slowly lose health while you're more than 80 units from your team. It can't kill you by itself.
+  * **Glass Team:** enemies deal 3x damage.
+  * **Thick Skin:** enemies have 3x health.
+* **Shared unlocks.** Items, weapons and tomes that one player has unlocked can now show up for everyone during the run. Your save doesn't change, and things you switched off stay off for you. The host can turn this off with `SharedUnlocks`.
+* **Team stats on the end screen.** The bottom of the end screen shows everyone's damage, kills and revives, including players who left early.
+* **Pick timer.** With `PauseSync` on, you have 30 seconds to pick a reward so one player can't hold everyone up. After that you get the first upgrade, the chest item or the first charge shrine reward. The timer never spends your gold at the shady guy, never uses the microwave and turns down the other shrines. If you're away, your next rewards only wait 5 seconds until you press or move something.
+* **Content check.** When you join a lobby, the mod compares your items, weapons, tomes, characters, enemies and maps with the host's. If something is missing or has different stats, you and the host both get a message that names it and the mods that could be the reason. You can still play. Mods that don't change content, like UI mods, don't cause a warning. The full list is in the log.
+
+### Changed
+
+* The mod now needs BepInEx 6.0.794 or newer. Mod managers install it for you. The first launch after the update takes longer.
+* **Team ping** can now mark enemies and objects too, not only a spot. They get an outline you can see through walls, with their name and distance, and the mark follows them. Bosses and elites are easier to hit.
+
+### Fixed
+
+* Enemies and bosses no longer fail to spawn in very big swarms. The spawn multiplier allowed more enemies than the game could create, which was 700.
+
 ## 1.0.0
 
 Everyone needs to be on 1.0.0, the mod only connects players on the same version.

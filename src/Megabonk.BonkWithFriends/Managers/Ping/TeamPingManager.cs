@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Assets.Scripts.Actors.Enemies;
 using Assets.Scripts.Camera;
 using Megabonk.BonkWithFriends.Managers.Enemies;
 using Megabonk.BonkWithFriends.Networking.Messages;
@@ -7,12 +8,14 @@ using Megabonk.BonkWithFriends.Networking.Messages.Shared;
 using Megabonk.BonkWithFriends.Networking.Steam;
 using Megabonk.BonkWithFriends.Steam;
 using Rewired;
+using TMPro;
 using UnityEngine;
 
 namespace Megabonk.BonkWithFriends.Managers.Ping;
 
-// Team ping: marks the spot you're looking at for everyone with a beam in your color and a minimap
-// arrow, for a few seconds. One per player, a new one replaces the old.
+// Team ping: marks what you're looking at for everyone with a beam in your color and a minimap
+// arrow, for a few seconds. Enemies and objects also get an outline and their name, and the mark
+// follows them. One per player, a new one replaces the old.
 //
 // Updated from BWFSteamManager.Update, cleared by MatchContext. Multiplayer only.
 internal static class TeamPingManager
@@ -33,11 +36,29 @@ internal static class TeamPingManager
     private const float BeamBaseWidth = 0.6f;
     private const float BeamTipWidth = 0.1f;
 
+    // Bosses and elites don't have to be hit exactly.
+    private const float BigEnemyAimRadius = 1.5f;
+    private const float LabelFontSize = 8f;
+    // The label is drawn at its normal size at this distance and scaled to look the same elsewhere.
+    private const float LabelDistance = 20f;
+
     private sealed class Marker
     {
         internal GameObject Object;
         internal Transform Transform;
         internal float ExpiresAt;
+
+        internal TeamPingTarget Target;
+        internal uint TargetId;
+        internal IntPtr EnemyPointer;
+        internal Transform TargetTransform;
+        internal float Height;
+        internal LineRenderer Beam;
+        internal PingHighlight Highlight;
+        internal string Name;
+        internal Transform Label;
+        internal TextMeshPro LabelText;
+        internal int ShownDistance = -1;
     }
 
     private static readonly Dictionary<ulong, Marker> _markers = new();
@@ -57,7 +78,11 @@ internal static class TeamPingManager
         }
 
         float now = Time.unscaledTime;
-        if (_markers.Count > 0) RemoveExpired(now);
+        if (_markers.Count > 0)
+        {
+            RemoveExpired(now);
+            UpdateTargets();
+        }
 
         bool held = IsKeyHeld(Preferences.PingKey.Value);
         bool pressed = held && !_keyWasHeld;
@@ -115,7 +140,7 @@ internal static class TeamPingManager
         if (msg.SteamUserId == 0 || msg.SteamUserId == LocalSteamIdentity.UserId.m_SteamID)
             return;
 
-        Show(msg.SteamUserId, msg.Position, now);
+        Show(msg, now);
     }
 
     private static void PlaceLocalPing(float now)
@@ -127,7 +152,7 @@ internal static class TeamPingManager
 
         // The camera is behind the player, so skip the player's own colliders.
         var player = game.player;
-        Vector3 position = LookedAtPoint(camera.transform, player ? player.transform : null);
+        Vector3 position = LookedAtPoint(camera.transform, player ? player.transform : null, out var target, out uint targetId);
         if (!IsValid(position))
             return;
 
@@ -139,18 +164,23 @@ internal static class TeamPingManager
             SessionId = EnemyMessageStamp.SessionId,
             RoundId = EnemyMessageStamp.RoundId,
             SteamUserId = localId,
-            Position = position
+            Position = position,
+            Target = target,
+            TargetId = targetId
         };
         if (SteamNetworkManager.Mode == SteamNetworkMode.Server)
             SteamNetworkServer.Instance?.BroadcastMessage(msg);
         else
             SteamNetworkClient.Instance?.SendMessage(msg);
 
-        Show(localId, position, now);
+        Show(msg, now);
     }
 
-    private static Vector3 LookedAtPoint(Transform cameraTransform, Transform ownPlayer)
+    private static Vector3 LookedAtPoint(Transform cameraTransform, Transform ownPlayer,
+        out TeamPingTarget target, out uint targetId)
     {
+        target = TeamPingTarget.Spot;
+        targetId = 0;
         Vector3 start = cameraTransform.position;
         Vector3 forward = cameraTransform.forward;
         Vector3 origin = start;
@@ -163,19 +193,53 @@ internal static class TeamPingManager
 
             var collider = hit.collider;
             if (collider && (ownPlayer == null || !collider.transform.IsChildOf(ownPlayer)))
+            {
+                if (PingTargets.TryGetEnemy(collider, out _, out targetId))
+                    target = TeamPingTarget.Enemy;
+                else if (PingTargets.TryGetObject(collider, out int objectId))
+                {
+                    target = TeamPingTarget.Object;
+                    targetId = (uint)objectId;
+                }
+                else if (TryAimAtBigEnemy(start, forward, Vector3.Distance(start, hit.point), out targetId))
+                    target = TeamPingTarget.Enemy;
                 return hit.point;
+            }
 
             float skipped = hit.distance + RaycastSkip;
             origin += forward * skipped;
             remaining -= skipped;
         }
 
+        if (TryAimAtBigEnemy(start, forward, MaxDistance, out targetId))
+            target = TeamPingTarget.Enemy;
+
         // Looking at the sky, so mark a point a bit ahead.
         return start + forward * FallbackDistance;
     }
 
-    private static void Show(ulong ownerId, Vector3 position, float now)
+    private static bool TryAimAtBigEnemy(Vector3 start, Vector3 forward, float maxDistance, out uint id)
     {
+        id = 0;
+        float best = float.MaxValue;
+        var hits = Physics.SphereCastAll(start, BigEnemyAimRadius, forward, maxDistance,
+            GameManager.Instance.whatIsEnemy.value, QueryTriggerInteraction.Ignore);
+        foreach (var hit in hits)
+        {
+            if (hit.distance >= best || !hit.collider ||
+                !PingTargets.TryGetEnemy(hit.collider, out Enemy enemy, out uint enemyId) ||
+                (!enemy.IsBoss() && !enemy.IsElite()))
+                continue;
+            best = hit.distance;
+            id = enemyId;
+        }
+        return best < float.MaxValue;
+    }
+
+    private static void Show(TeamPingMessage ping, float now)
+    {
+        ulong ownerId = ping.SteamUserId;
+        Vector3 position = ping.Position;
         Remove(ownerId);
 
         Color color = ColorFor(ownerId);
@@ -210,7 +274,121 @@ internal static class TeamPingManager
             ModLogger.Warning("[TeamPing] Could not add the minimap arrow.", ex);
         }
 
-        _markers[ownerId] = new Marker { Object = marker, Transform = transform, ExpiresAt = now + DurationSeconds };
+        var entry = new Marker { Object = marker, Transform = transform, Beam = beam, ExpiresAt = now + DurationSeconds };
+        _markers[ownerId] = entry;
+
+        try
+        {
+            AttachTarget(entry, ping, color);
+        }
+        catch (Exception ex)
+        {
+            // The beam still marks the spot.
+            ModLogger.Warning("[TeamPing] Could not highlight the pinged target.", ex);
+        }
+    }
+
+    // If we don't have the target (yet), it stays a normal ping on that spot.
+    private static void AttachTarget(Marker marker, TeamPingMessage ping, Color color)
+    {
+        if (ping.Target == TeamPingTarget.Enemy)
+        {
+            var enemy = PingTargets.FindEnemy(ping.TargetId);
+            if (!enemy)
+                return;
+            marker.EnemyPointer = enemy.Pointer;
+            marker.TargetTransform = enemy.transform;
+            marker.Height = enemy.GetHeight();
+            marker.Name = PingTargets.NameOf(enemy);
+            marker.Highlight = PingHighlight.ForEnemy(enemy.renderer, color);
+        }
+        else if (ping.Target == TeamPingTarget.Object)
+        {
+            var target = PingTargets.FindObject((int)ping.TargetId);
+            if (!target)
+                return;
+            marker.TargetTransform = target.transform;
+            marker.Height = Mathf.Max(1f, ping.Position.y - target.transform.position.y);
+            marker.Name = PingTargets.NameOf(target);
+            marker.Highlight = PingHighlight.ForObject(target, color);
+        }
+        else
+        {
+            return;
+        }
+
+        // Set last, so UpdateTargets never sees a half-finished one.
+        marker.TargetId = ping.TargetId;
+        marker.Target = ping.Target;
+
+        var label = new GameObject("Label");
+        marker.Label = label.transform;
+        marker.Label.SetParent(marker.Transform, false);
+        var text = label.AddComponent<TextMeshPro>();
+        text.fontSize = LabelFontSize;
+        text.alignment = TextAlignmentOptions.Center;
+        text.enableWordWrapping = false;
+        text.color = color;
+        text.outlineColor = Color.black;
+        text.outlineWidth = 0.25f;
+        text.rectTransform.sizeDelta = new Vector2(30f, 3f);
+        marker.LabelText = text;
+    }
+
+    private static void UpdateTargets()
+    {
+        var game = GameManager.Instance;
+        var camera = game != null && game.playerCamera != null ? game.playerCamera.camera : null;
+        var cameraTransform = camera ? camera.transform : null;
+
+        _expiredScratch.Clear();
+        foreach (var pair in _markers)
+        {
+            var marker = pair.Value;
+            if (marker.Target == TeamPingTarget.Spot)
+                continue;
+            // Dead, opened or despawned. Enemies are pooled, so also check it's still the same one.
+            if (!IsTargetAlive(marker))
+            {
+                _expiredScratch.Add(pair.Key);
+                continue;
+            }
+
+            Vector3 position = marker.TargetTransform.position;
+            marker.Transform.position = position;
+            Vector3 top = position + Vector3.up * marker.Height;
+            marker.Beam.SetPosition(0, top);
+            marker.Beam.SetPosition(1, top + Vector3.up * BeamHeight);
+
+            if (!cameraTransform || !marker.Label)
+                continue;
+            float distance = Vector3.Distance(cameraTransform.position, top);
+            float scale = Mathf.Max(0.3f, distance / LabelDistance);
+            marker.Label.position = top + Vector3.up * scale;
+            marker.Label.rotation = cameraTransform.rotation;
+            marker.Label.localScale = Vector3.one * scale;
+
+            int meters = Mathf.RoundToInt(distance);
+            if (meters != marker.ShownDistance)
+            {
+                marker.ShownDistance = meters;
+                marker.LabelText.text = $"{marker.Name} {meters}m";
+            }
+        }
+        foreach (ulong owner in _expiredScratch)
+            Remove(owner);
+        _expiredScratch.Clear();
+    }
+
+    private static bool IsTargetAlive(Marker marker)
+    {
+        if (!marker.TargetTransform)
+            return false;
+        if (marker.Target == TeamPingTarget.Object)
+            return PingTargets.FindObject((int)marker.TargetId);
+
+        var enemy = PingTargets.FindEnemy(marker.TargetId);
+        return enemy && enemy.Pointer == marker.EnemyPointer;
     }
 
     private static void RemoveExpired(float now)
@@ -229,7 +407,12 @@ internal static class TeamPingManager
 
     private static void Remove(ulong ownerId)
     {
-        if (!_markers.Remove(ownerId, out var marker) || !marker.Object)
+        if (!_markers.Remove(ownerId, out var marker))
+            return;
+
+        // The target can outlive our marker, so always clean it up.
+        marker.Highlight?.Remove();
+        if (!marker.Object)
             return;
 
         try

@@ -11,6 +11,9 @@ namespace Megabonk.BonkWithFriends.UI;
 [RegisterTypeInIl2Cpp]
 public class ToastNotification : MonoBehaviour
 {
+    private const float Width = 600f;
+    private const float MinHeight = 60f;
+
     private static ToastNotification _currentToast;
 
     private CanvasGroup _canvasGroup;
@@ -75,9 +78,10 @@ public class ToastNotification : MonoBehaviour
         var rectTransform = toastGO.AddComponent<RectTransform>();
         rectTransform.anchorMin = new Vector2(0.5f, 0.1f);
         rectTransform.anchorMax = new Vector2(0.5f, 0.1f);
-        rectTransform.pivot = new Vector2(0.5f, 0.5f);
-        rectTransform.sizeDelta = new Vector2(600f, 60f);
-        rectTransform.anchoredPosition = Vector2.zero;
+        // Grows upwards, so long messages stay on screen.
+        rectTransform.pivot = new Vector2(0.5f, 0f);
+        rectTransform.sizeDelta = new Vector2(Width, MinHeight);
+        rectTransform.anchoredPosition = new Vector2(0f, -MinHeight * 0.5f);
 
         var canvasGroup = toastGO.AddComponent<CanvasGroup>();
         canvasGroup.alpha = 0f;
@@ -128,18 +132,25 @@ public class ToastNotification : MonoBehaviour
         if (_text != null)
         {
             _text.text = message;
+            float height = _text.GetPreferredValues(message, Width - 40f, 0f).y + 20f;
+            GetComponent<RectTransform>().sizeDelta = new Vector2(Width, Mathf.Max(MinHeight, height));
         }
     }
 
     private IEnumerator AnimateToast()
     {
+        // A newer toast destroys this one, but the coroutine keeps running.
         float elapsed = 0f;
         while (elapsed < _fadeDuration)
         {
+            if (!this)
+                yield break;
             elapsed += Time.unscaledDeltaTime;
             _canvasGroup.alpha = Mathf.Lerp(0f, 1f, elapsed / _fadeDuration);
             yield return null;
         }
+        if (!this)
+            yield break;
         _canvasGroup.alpha = 1f;
 
         yield return new WaitForSecondsRealtime(_displayDuration);
@@ -147,11 +158,15 @@ public class ToastNotification : MonoBehaviour
         elapsed = 0f;
         while (elapsed < _fadeDuration)
         {
+            if (!this)
+                yield break;
             elapsed += Time.unscaledDeltaTime;
             _canvasGroup.alpha = Mathf.Lerp(1f, 0f, elapsed / _fadeDuration);
             yield return null;
         }
 
+        if (!this)
+            yield break;
         if (_currentToast == this)
         {
             _currentToast = null;

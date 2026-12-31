@@ -263,7 +263,7 @@ namespace Megabonk.BonkWithFriends.Networking.Handlers
             var shrine = Managers.MatchContext.Current?.ReviveShrines.GetShrine(msg.DeadPlayerSteamId);
             if (shrine != null)
             {
-                shrine.ProcessRevive();
+                shrine.ProcessRevive(message.SteamUserId.m_SteamID);
                 Managers.MatchContext.Current?.ReviveShrines.RemoveShrine(msg.DeadPlayerSteamId, shrine);
             }
             else
@@ -280,6 +280,9 @@ namespace Megabonk.BonkWithFriends.Networking.Handlers
 
             ModLogger.Msg(
                 $"[PlayerSystem] Player {msg.PlayerSteamId} revived at {msg.RevivePosition}");
+
+            if (msg.ReviverSteamId == Megabonk.BonkWithFriends.Steam.LocalSteamIdentity.UserId.m_SteamID)
+                Managers.Party.TeamStats.AddLocalRevive();
 
             var shrine = Managers.MatchContext.Current?.ReviveShrines.GetShrine(msg.PlayerSteamId);
             if (shrine != null)

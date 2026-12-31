@@ -34,6 +34,9 @@ namespace Megabonk.BonkWithFriends.Networking.Handlers
             ModLogger.Msg($"[Client] GameStarted — map={(EMap)msg.Map}, tier={msg.Tier}, seed={msg.Seed}, challenge='{msg.ChallengeName}'");
 
             Managers.ChestSharing.Configure(msg.SharedChests, msg.ChestPricePerExtraPlayer);
+            Managers.EndlessRun.Configure(msg.Endless, (EMap)msg.Map);
+            Managers.CoopChallenges.Configure(msg.CoopChallenge);
+            Managers.SharedUnlocks.Apply(msg.Unlocks);
             MatchStarter.StartFromConfig((EMap)msg.Map, msg.Tier, msg.Seed, msg.ChallengeName);
         }
 

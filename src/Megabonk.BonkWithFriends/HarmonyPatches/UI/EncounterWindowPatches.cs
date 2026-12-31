@@ -85,6 +85,8 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.UI
             if (!__instance.encounterInProgress)
                 PauseSyncSystem.SetLocalPauseSource(LocalPauseSource.RewardQueue, false);
             RewardInputGracePatches.Begin();
+            if (__instance.encounterInProgress)
+                PickTimer.Restart();
             // PopReward pauses before it opens the window. Resume if host pause sync is off. If a
             // choice is still open somewhere, the pause owners keep this from resuming.
             MyTime.Unpause();
@@ -101,7 +103,10 @@ namespace Megabonk.BonkWithFriends.HarmonyPatches.UI
             // are none left.
             PauseSyncSystem.SetLocalPauseSource(LocalPauseSource.RewardQueue, __instance.encounterInProgress);
             if (!__instance.encounterInProgress)
+            {
                 RewardInputGracePatches.ClearState();
+                PickTimer.WindowClosed();
+            }
         }
 
         [HarmonyFinalizer]

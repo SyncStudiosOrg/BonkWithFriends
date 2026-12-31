@@ -803,12 +803,20 @@ namespace Megabonk.BonkWithFriends.Managers.World
             if (portal != null)
                 return HarmonyPatches.Items.BossPortalAuthorityPatches.Execute(portal);
             if (finalPortal != null)
-                return HarmonyPatches.Items.BossPortalAuthorityPatches.Execute(finalPortal);
+                return CountFinalBoss(HarmonyPatches.Items.BossPortalAuthorityPatches.Execute(finalPortal));
             if (ghostLeave != null)
                 return HarmonyPatches.Items.BossPortalAuthorityPatches.Execute(ghostLeave);
             if (finalBossSpawner != null)
                 return HarmonyPatches.Items.BossPortalAuthorityPatches.Execute(finalBossSpawner);
             return false;
+        }
+
+        // The final portal only opens once the final boss is dead.
+        private static bool CountFinalBoss(bool accepted)
+        {
+            if (accepted)
+                Party.TeamQuests.OnFinalBossBeaten();
+            return accepted;
         }
 
         // Checks types in the same order as ExecutePortalInteraction, so the kind we send is the

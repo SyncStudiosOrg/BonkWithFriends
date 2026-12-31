@@ -17,7 +17,7 @@ using Assets.Scripts.Actors.Enemies;
 
 namespace Megabonk.BonkWithFriends;
 
-[BepInPlugin("com.BWFTeam.BonkWithFriends", "BonkWithFriends", "1.0.0")]
+[BepInPlugin("com.BWFTeam.BonkWithFriends", "BonkWithFriends", "1.0.2")]
 [BepInProcess("Megabonk.exe")]
 internal sealed class BonkWithFriendsMod : BasePlugin {
     internal static BonkWithFriendsMod Instance { get; private set; }
@@ -68,6 +68,7 @@ internal sealed class BonkWithFriendsMod : BasePlugin {
         MainThreadSyncContext = SynchronizationContext.Current;
 
         SetCustomDllImportResolver();
+        HarmonyPatches.Enemies.EnemyPatches.EnemyManager_GetNumMaxEnemies_Patch.RaisePoolLimit();
         RegisterIl2CppTypes();
         SetupManagers();
 

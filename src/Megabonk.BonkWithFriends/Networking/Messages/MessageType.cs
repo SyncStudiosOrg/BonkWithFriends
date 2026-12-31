@@ -74,6 +74,7 @@ internal enum MessageType : ushort {
     PlayerReadyForSpawn,
     WantToStartFollowingPickup,
     FinalBossStateRequest,
+    PlayerUnlocks,
     // So are weapon messages and AnimationState.
 
     // Shared, either side can send these
@@ -124,4 +125,6 @@ internal enum MessageType : ushort {
     CoffinKeyTaken,
     PickupBatch,
     TeamPing,
+    PlayerRunStats,
+    ContentManifest,
 }
